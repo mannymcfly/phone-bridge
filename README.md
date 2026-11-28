@@ -58,3 +58,7 @@ To un-pair every device, delete the `token` line from `config.json` and restart.
 - **The phone can't load the page.** Make sure both devices are on the same Wi-Fi network, not a guest network. Check that the firewall rule exists and that the network is set to Private. The PC's address appears in the console window. If the PC's IP changes, scan the QR code again and update the two Shortcut URLs. Reserving the IP in your router prevents this.
 - **The wrong address is in the QR code.** VPN or virtual adapters can confuse it. The console lists every address, so try the Wi-Fi one by hand: `http://<that-ip>:8787/pair?t=<token from config.json>`.
 - Change the port with `"port"` in `data/config.json`.
+
+## License
+
+[MIT](LICENSE)

@@ -4,6 +4,7 @@
   "version": "1.0.0",
   "description": "Share text, links, PDFs and images between your iPhone and Windows PC over Wi-Fi",
   "main": "electron/main.js",
+  "license": "MIT",
   "private": true,
   "scripts": {
     "start": "node server.js",

@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Share Button Setup</title>
+  <link rel="apple-touch-icon" href="/icon.png">
+  <link rel="icon" href="/icon.png">
+  <link rel="stylesheet" href="/style.css">
+  <style>
+    .steps { padding-left: 1.3rem; margin: 0; }
+    .steps li { margin: .55rem 0; }
+    .copy { display: flex; gap: 8px; align-items: center; margin: 6px 0 2px; }
+    .copy code { flex: 1; padding: 8px 10px; }
+    .tag { display: inline-block; background: var(--accent-soft); color: var(--accent); border-radius: 6px; padding: 0 6px; font-weight: 600; font-size: .9em; }
+    h1 { font-size: 1.3rem; margin: 18px 0 4px; }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="/" style="text-decoration:none;color:inherit"><img src="/icon.png" alt="" width="28" height="28"> Phone Bridge</a>
+    <a href="/" class="status">← Inbox</a>
+  </header>
+  <main>
+    <h1>Add “Send to PC” to your iPhone's Share Sheet</h1>
+    <p class="muted">Do this on the iPhone, after it's paired. You'll build two small Shortcuts. One sends text and links, and one sends photos, PDFs and files. Each one appears only in the apps where it fits. Open this page on the phone (<code id="setupUrl"></code>) so you can tap Copy.</p>
+
+    <section id="unpaired" class="card notice" hidden>
+      <h2>Pair this device first</h2>
+      <p>Scan the QR code on your PC's Phone Bridge page, then come back here.</p>
+    </section>
+
+    <div id="content" hidden>
+      <section class="card">
+        <h2>1 · “Send Text to PC”</h2>
+        <ol class="steps">
+          <li>Open the <b>Shortcuts</b> app and tap <b>+</b>. Tap the name at the top and rename it <b>Send Text to PC</b>.</li>
+          <li>Tap the <b>ⓘ</b> (or the name ▾ → Details) and turn on <b>Show in Share Sheet</b>. Tap Done.</li>
+          <li>At the top of the editor, tap the input type (<span class="tag">Any</span>). Clear the selection, then choose only <b>Text</b>, <b>URLs</b> and <b>Safari web pages</b>. Optional: set <i>If there's no input</i> to <b>Get Clipboard</b>.</li>
+          <li>Add the action <b>Get Contents of URL</b>. Set its URL to:
+            <div class="copy"><code id="textUrl"></code><button class="btn small secondary" data-copy="textUrl">Copy</button></div>
+          </li>
+          <li>Tap <b>›</b> to expand the action. Set <b>Method</b> to <span class="tag">POST</span> and <b>Request Body</b> to <span class="tag">JSON</span>. Tap <b>Add new field → Text</b>. Set the key to <code>text</code> and the value to the <b>Shortcut Input</b> variable (tap the field and choose it from the bar above the keyboard).</li>
+          <li>Add <b>Show Notification</b> with the text <i>Sent to PC ✓</i>.</li>
+        </ol>
+      </section>
+
+      <section class="card">
+        <h2>2 · “Send File to PC”</h2>
+        <ol class="steps">
+          <li>Create another new shortcut and name it <b>Send File to PC</b>. Turn on <b>Show in Share Sheet</b>.</li>
+          <li>Set the input types to only <b>Images</b>, <b>PDFs</b>, <b>Files</b> and <b>Media</b>.</li>
+          <li>Add <b>Repeat with Each</b>, using <b>Shortcut Input</b>. This lets you send several photos at once.</li>
+          <li>Inside the repeat, add <b>Get Contents of URL</b> with this URL:
+            <div class="copy"><code id="uploadUrl"></code><button class="btn small secondary" data-copy="uploadUrl">Copy</button></div>
+          </li>
+          <li>Expand it. Set <b>Method</b> to <span class="tag">POST</span> and <b>Request Body</b> to <span class="tag">Form</span>. Tap <b>Add new field → File</b>. Set the key to <code>file</code> and the value to <b>Repeat Item</b>.</li>
+          <li>After <i>End Repeat</i>, add <b>Show Notification</b> with the text <i>Sent to PC ✓</i>.</li>
+        </ol>
+        <p class="muted">iPhone photos (HEIC) are converted to JPEG on the PC automatically.</p>
+      </section>
+
+      <section class="card">
+        <h2>Using it</h2>
+        <ul class="steps">
+          <li>In Photos, Safari, Files, Notes and other apps, tap <b>Share</b> and choose <b>Send Text to PC</b> or <b>Send File to PC</b>. If you don't see them, scroll to the end of the app row and use <b>Edit Actions</b> to add them as favorites.</li>
+          <li>Text and links land on the PC's clipboard, so just press Ctrl+V. Every item also appears in the PC inbox, along with a notification.</li>
+          <li>To get things <b>from the PC</b>, open the Phone Bridge icon on your Home Screen. Tap a photo to open it, then press and hold it to save it to Photos. PDFs open in Safari's viewer, where Share → <b>Save to Files</b> keeps them.</li>
+        </ul>
+      </section>
+    </div>
+  </main>
+  <div id="toast" class="toast" hidden></div>
+  <script>
+    (async () => {
+      const $ = (id) => document.getElementById(id);
+      const toast = (m) => { const t = $('toast'); t.textContent = m; t.hidden = false; setTimeout(() => t.hidden = true, 1500); };
+      function copyText(text) {
+        if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text).then(() => toast('Copied'));
+        const ta = document.createElement('textarea');
+        ta.value = text; ta.readOnly = true; ta.style.cssText = 'position:fixed;top:0;opacity:0;font-size:16px';
+        document.body.append(ta); ta.focus(); ta.setSelectionRange(0, text.length);
+        toast(document.execCommand('copy') ? 'Copied' : 'Long-press the address to copy');
+        ta.remove();
+      }
+      const info = await fetch('/api/info').then((r) => r.json()).catch(() => ({}));
+      if (!info.authed) { $('unpaired').hidden = false; $('setupUrl').textContent = location.origin + '/setup.html'; return; }
+      $('content').hidden = false;
+      $('setupUrl').textContent = info.baseUrl + '/setup.html';
+      $('textUrl').textContent = `${info.baseUrl}/api/text?t=${info.token}`;
+      $('uploadUrl').textContent = `${info.baseUrl}/api/upload?t=${info.token}`;
+      document.querySelectorAll('[data-copy]').forEach((b) => b.onclick = () => copyText($(b.dataset.copy).textContent));
+    })();
+  </script>
+</body>
+</html>

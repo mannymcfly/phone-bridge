@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Phone Bridge</title>
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#191919" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Bridge">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="apple-touch-icon" href="/icon.png">
+  <link rel="icon" href="/icon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><img src="/icon.png" alt="" width="28" height="28"> Phone Bridge</div>
+    <span id="status" class="status">connecting…</span>
+  </header>
+
+  <main>
+    <section id="unpaired" class="card notice" hidden>
+      <h2>This device isn't paired yet</h2>
+      <p>On your PC, open <b>http://localhost:8787</b> and scan the QR code with this phone's Camera app.</p>
+    </section>
+
+    <section id="pair" class="card pair" hidden>
+      <img id="qr" alt="Pairing QR code" width="200" height="200">
+      <div>
+        <h2>Pair your iPhone</h2>
+        <ol>
+          <li>Make sure the iPhone is on the same Wi-Fi as this PC.</li>
+          <li>Open the iPhone Camera and point it at this code, then tap the link.</li>
+          <li>In Safari, tap Share → <b>Add to Home Screen</b> for one-tap access.</li>
+        </ol>
+        <p class="muted">Phone address: <code id="baseUrl"></code></p>
+        <p><a href="/setup.html">Set up the “Send to PC” share button →</a></p>
+      </div>
+      <button id="hidePair" class="icon-btn" title="Hide">✕</button>
+    </section>
+
+    <section id="phoneBar" class="card phonebar" hidden>
+      <div class="phone-row">
+        <span id="phoneDot" class="dot"></span>
+        <span id="phoneStatus" class="phone-status">No phone paired yet</span>
+        <span class="spacer"></span>
+        <a href="/setup.html" class="btn link">Share button setup</a>
+        <button id="showPair" class="btn link">Show QR code</button>
+      </div>
+      <div class="toggles">
+        <label><input type="checkbox" id="optClipboard"> Copy text &amp; links from phone to clipboard</label>
+        <label><input type="checkbox" id="optNotify"> Show Windows notifications</label>
+      </div>
+    </section>
+
+    <section id="composer" class="card composer" hidden>
+      <textarea id="text" rows="3" placeholder="Type or paste text or a link…"></textarea>
+      <div class="row">
+        <label class="btn secondary file-btn">
+          <input id="files" type="file" multiple hidden>
+          Photos / files
+        </label>
+        <span id="progress" class="muted"></span>
+        <button id="send" class="btn">Send</button>
+      </div>
+      <p class="hint muted pc-only">Tip: drag files anywhere onto this page, or paste an image with Ctrl+V.</p>
+    </section>
+
+    <div class="feed-head" id="feedHead" hidden>
+      <h2>Shared items</h2>
+      <button id="clearAll" class="btn link">Clear all</button>
+    </div>
+    <ul id="feed" class="feed"></ul>
+    <p id="empty" class="empty muted" hidden>Nothing shared yet. Send something from either device.</p>
+  </main>
+
+  <div id="drop" class="drop" hidden><div>Drop to send to your phone</div></div>
+  <div id="toast" class="toast" hidden></div>
+  <script src="/app.js"></script>
+</body>
+</html>

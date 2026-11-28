@@ -1,0 +1,24 @@
+{
+  "name": "phone-bridge",
+  "productName": "Phone Bridge",
+  "version": "1.0.0",
+  "description": "Share text, links, PDFs and images between your iPhone and Windows PC over Wi-Fi",
+  "main": "electron/main.js",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "app": "electron .",
+    "build": "node scripts/build.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "heic-convert": "^2.1.0",
+    "multer": "^2.0.2",
+    "node-notifier": "^10.0.1",
+    "qrcode": "^1.5.4"
+  },
+  "devDependencies": {
+    "@electron/packager": "^18.4.4",
+    "electron": "^41.7.1"
+  }
+}

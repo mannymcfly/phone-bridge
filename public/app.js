@@ -260,6 +260,20 @@
     refreshEmpty();
   }
 
+  // The PC's Wi-Fi address can change (new network, router reboot) while this page
+  // stays open for days. Re-check it so the QR code never points at a stale address.
+  async function refreshAddress() {
+    try {
+      const fresh = await api('GET', '/api/info');
+      if (!fresh.local || fresh.baseUrl === info.baseUrl) return;
+      info.baseUrl = fresh.baseUrl;
+      info.qr = fresh.qr;
+      info.pairUrl = fresh.pairUrl;
+      $('qr').src = fresh.qr;
+      $('baseUrl').textContent = fresh.baseUrl;
+    } catch {}
+  }
+
   // ---------- setup ----------
   async function init() {
     info = await api('GET', '/api/info').catch(() => ({ authed: false }));
@@ -338,8 +352,17 @@
     connect();
     setInterval(() => {
       document.querySelectorAll('.item time').forEach((t) => (t.textContent = formatTime(t.dateTime)));
-      if (info.local) renderPresence();
+      if (info.local) {
+        renderPresence();
+        refreshAddress();
+      }
     }, 30000);
+    if (info.local) {
+      window.addEventListener('focus', refreshAddress);
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) refreshAddress();
+      });
+    }
   }
 
   init();
